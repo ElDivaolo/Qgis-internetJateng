@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Peta Kekuatan Sinyal Seluler Jawa Tengah 2025</title>
-  <meta name="description" content="Pemetaan kekuatan sinyal telepon seluler desa/kelurahan per kabupaten/kota di Jawa Tengah tahun 2025 menggunakan QGIS dan qgis2web.">
+  <meta name="description" content="Pemetaan kekuatan sinyal telepon seluler di 8.563 desa/kelurahan Jawa Tengah tahun 2025, dibuat dengan QGIS dan qgis2web.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,9 +16,9 @@
   <!-- ================= NAVBAR ================= -->
   <header class="navbar" id="navbar">
     <nav class="nav-inner" aria-label="Navigasi utama">
-      <a href="#beranda" class="brand" aria-label="Beranda">
+      <a href="#beranda" class="brand" aria-label="Sinyal Jateng, ke beranda">
         <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="brand-text">Sinyal<b>Jateng</b></span>
+        <span>Sinyal<b>Jateng</b></span>
       </a>
       <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-expanded="false" aria-controls="menu">
         <span></span><span></span><span></span>
@@ -36,261 +36,268 @@
   </header>
 
   <main>
-    <!-- ================= 1. BERANDA ================= -->
+    <!-- ================= BERANDA ================= -->
     <section id="beranda" class="hero">
-      <canvas id="particles" aria-hidden="true"></canvas>
-      <div class="rings" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      <div class="hero-content">
-        <div class="signal-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <p class="eyebrow">Proyek SIG &middot; QGIS &middot; 2025</p>
-        <h1>Peta Kekuatan Sinyal Seluler <span class="grad">Jawa Tengah</span></h1>
-        <p class="typing"><span id="typed"></span><span class="cursor">|</span></p>
+      <div class="container">
+        <h1>Peta Kekuatan Sinyal Seluler Jawa Tengah</h1>
+        <p class="sub">Setiap kotak di bawah ini adalah satu desa atau kelurahan. Ada 8.563 kotak, dikelompokkan menurut kekuatan sinyal telepon seluler pada 2025.</p>
         <div class="cta">
-          <a href="#peta" class="btn primary">Lihat Peta</a>
-          <a href="#data-metodologi" class="btn ghost">Pelajari Metodologi</a>
+          <a href="#peta" class="btn primary">Lihat peta</a>
+          <a href="#data-metodologi" class="btn ghost">Pelajari metodologi</a>
         </div>
-        <div class="stats">
-          <div class="stat glass"><b class="count" data-target="35">0</b><span>Kabupaten/Kota</span></div>
-          <div class="stat glass"><b class="count" data-target="8563">0</b><span>Desa/Kelurahan</span></div>
-          <div class="stat glass"><b class="count" data-target="97.3" data-decimals="1" data-suffix="%">0</b><span>Sinyal Kuat &amp; Sangat Kuat</span></div>
-          <div class="stat glass"><b class="count" data-target="232">0</b><span>Sinyal Lemah / Tidak Ada</span></div>
+
+        <div class="mosaic" id="mosaic">
+          <canvas id="mosaicCanvas" role="img" aria-label="Mosaik 8.563 kotak, satu kotak untuk satu desa atau kelurahan di Jawa Tengah, diwarnai menurut kekuatan sinyal: 2.394 sangat kuat, 5.937 kuat, 231 lemah, dan 1 tidak ada sinyal."></canvas>
+          <div class="pin" id="mosaicPin" hidden><span>1 desa tanpa sinyal, di Kab. Brebes</span></div>
+          <div class="tip" id="mosaicTip" hidden></div>
         </div>
+
+        <div class="mosaic-controls">
+          <div class="legend-row" role="group" aria-label="Sorot kategori sinyal">
+            <button type="button" class="lg" data-cat="0" aria-pressed="false" style="--c:var(--hijau)"><i></i><b data-n="2394">0</b><span>Sangat kuat</span></button>
+            <button type="button" class="lg" data-cat="1" aria-pressed="false" style="--c:var(--biru)"><i></i><b data-n="5937">0</b><span>Kuat</span></button>
+            <button type="button" class="lg" data-cat="2" aria-pressed="false" style="--c:var(--oranye)"><i></i><b data-n="231">0</b><span>Lemah</span></button>
+            <button type="button" class="lg" data-cat="3" aria-pressed="false" style="--c:var(--merah)"><i></i><b data-n="1">0</b><span>Tidak ada sinyal</span></button>
+          </div>
+          <label class="select-wrap">Sorot wilayah
+            <select id="sorot"></select>
+          </label>
+        </div>
+        <p class="mosaic-info" id="mosaicInfo" aria-live="polite">Arahkan kursor ke kotak mana pun untuk melihat desanya. Seluruh kabupaten/kota-nya ikut menyala.</p>
       </div>
-      <a href="#latar-belakang" class="scroll-down" aria-label="Gulir ke bawah"><span></span></a>
     </section>
 
-    <!-- ================= 2. LATAR BELAKANG ================= -->
+    <!-- ================= LATAR BELAKANG ================= -->
     <section id="latar-belakang" class="section">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">01</p>
+      <div class="container split">
+        <header class="section-head sticky">
           <h2>Latar Belakang</h2>
-          <p class="lead">Sinyal seluler bukan lagi sekadar fasilitas tambahan. Ia menjadi infrastruktur dasar yang menentukan seberapa mudah warga desa mengakses pendidikan, ekonomi, dan layanan publik.</p>
+          <p class="lead">Sinyal seluler sudah menjadi infrastruktur dasar. Ia menentukan seberapa mudah warga desa belajar, berusaha, dan mengakses layanan publik.</p>
         </header>
 
-        <div class="grid four">
-          <article class="card glass reveal">
-            <div class="icon" style="--c:var(--biru)"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3zm-6 9.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3-6-3z"/></svg></div>
-            <h3>Pendidikan</h3>
-            <p>Pembelajaran daring, tugas digital, dan akses materi bergantung pada koneksi yang stabil.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="icon" style="--c:var(--hijau)"><svg viewBox="0 0 24 24"><path d="M3 17h2v-7H3v7zm4 0h2V7H7v10zm4 0h2v-5h-2v5zm4 0h2V4h-2v13zm4 0h2v-9h-2v9zM3 21h18v-2H3v2z"/></svg></div>
-            <h3>Ekonomi</h3>
-            <p>UMKM, pembayaran digital, dan pemasaran daring hanya bisa tumbuh di wilayah yang terjangkau sinyal.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="icon" style="--c:var(--oranye)"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></div>
-            <h3>Layanan Publik</h3>
-            <p>Administrasi kependudukan, layanan kesehatan digital, dan bantuan sosial makin banyak berbasis daring.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="icon" style="--c:var(--merah)"><svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div>
-            <h3>Kebencanaan</h3>
-            <p>Peringatan dini dan koordinasi darurat membutuhkan jaringan komunikasi yang menjangkau semua desa.</p>
-          </article>
-        </div>
+        <div>
+          <ul class="rows">
+            <li>
+              <svg viewBox="0 0 24 24" style="--c:var(--biru)" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3zm-6 9.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3-6-3z"/></svg>
+              <div><h3>Pendidikan</h3><p>Kelas daring, tugas digital, dan materi belajar hanya bisa diakses kalau koneksi stabil.</p></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" style="--c:var(--hijau)" aria-hidden="true"><path d="M3 17h2v-7H3v7zm4 0h2V7H7v10zm4 0h2v-5h-2v5zm4 0h2V4h-2v13zm4 0h2v-9h-2v9zM3 21h18v-2H3v2z"/></svg>
+              <div><h3>Ekonomi</h3><p>UMKM, pembayaran digital, dan pemasaran daring tumbuh di wilayah yang terjangkau sinyal.</p></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" style="--c:var(--oranye)" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+              <div><h3>Layanan publik</h3><p>Administrasi kependudukan, layanan kesehatan, dan bantuan sosial makin banyak berbasis daring.</p></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" style="--c:var(--merah)" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+              <div><h3>Kebencanaan</h3><p>Peringatan dini dan koordinasi darurat membutuhkan jaringan yang menjangkau semua desa.</p></div>
+            </li>
+          </ul>
 
-        <div class="grid two">
-          <article class="card glass wide reveal">
-            <h3>Rumusan Masalah</h3>
-            <ol>
-              <li>Bagaimana sebaran kekuatan sinyal telepon seluler di desa/kelurahan pada tiap kabupaten/kota di Jawa Tengah?</li>
-              <li>Kabupaten/kota mana yang masih memiliki desa/kelurahan dengan sinyal lemah atau tanpa sinyal?</li>
-              <li>Bagaimana perbandingan kualitas sinyal antara wilayah kota dan kabupaten?</li>
-            </ol>
-          </article>
-          <article class="card glass wide reveal">
-            <h3>Tujuan</h3>
-            <ol>
-              <li>Memetakan kekuatan sinyal seluler (Sangat Kuat, Kuat, Lemah, Tidak Ada Sinyal) per kabupaten/kota di Jawa Tengah.</li>
-              <li>Mengidentifikasi wilayah yang membutuhkan peningkatan infrastruktur jaringan.</li>
-              <li>Menyajikan hasil pemetaan dalam peta web interaktif yang mudah diakses.</li>
-            </ol>
-          </article>
+          <div class="two-col">
+            <div>
+              <h3>Rumusan masalah</h3>
+              <ol>
+                <li>Bagaimana sebaran kekuatan sinyal telepon seluler di desa/kelurahan pada tiap kabupaten/kota di Jawa Tengah?</li>
+                <li>Kabupaten/kota mana yang masih punya desa/kelurahan bersinyal lemah atau tanpa sinyal?</li>
+                <li>Bagaimana perbandingan kualitas sinyal antara kota dan kabupaten?</li>
+              </ol>
+            </div>
+            <div>
+              <h3>Tujuan</h3>
+              <ol>
+                <li>Memetakan kekuatan sinyal seluler (sangat kuat, kuat, lemah, tidak ada sinyal) per kabupaten/kota di Jawa Tengah.</li>
+                <li>Mengidentifikasi wilayah yang membutuhkan peningkatan infrastruktur jaringan.</li>
+                <li>Menyajikan hasil pemetaan dalam peta web interaktif yang mudah diakses.</li>
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= 3. PETA ================= -->
+    <!-- ================= PETA ================= -->
     <section id="peta" class="section alt">
       <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">02</p>
-          <h2>Peta Interaktif</h2>
-          <p class="lead">Pilih kategori sinyal untuk menampilkan petanya. Setiap peta menggambarkan jumlah desa/kelurahan pada kategori tersebut di tiap kabupaten/kota.</p>
+        <header class="section-head">
+          <h2>Peta</h2>
+          <p class="lead">Pilih satu kategori untuk melihat sebarannya di tiap kabupaten/kota. Warna makin pekat berarti makin banyak desa pada kategori itu.</p>
         </header>
 
-        <div class="tabs reveal" role="tablist" aria-label="Kategori kekuatan sinyal">
-          <button class="tab active" role="tab" aria-selected="true"  data-peta="sangat-kuat" style="--c:var(--hijau)"><i class="dot"></i>Sangat Kuat</button>
-          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="kuat"        style="--c:var(--biru)"><i class="dot"></i>Kuat</button>
-          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="lemah"       style="--c:var(--oranye)"><i class="dot"></i>Lemah</button>
-          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="tidak-ada"   style="--c:var(--merah)"><i class="dot"></i>Tidak Ada Sinyal</button>
+        <div class="tabs" role="tablist" aria-label="Kategori kekuatan sinyal">
+          <button class="tab active" role="tab" aria-selected="true"  data-peta="sangat-kuat" style="--c:var(--hijau)"><i class="dot"></i>Sangat kuat</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="kuat"      style="--c:var(--biru)"><i class="dot"></i>Kuat</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="lemah"     style="--c:var(--oranye)"><i class="dot"></i>Lemah</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-peta="tidak-ada" style="--c:var(--merah)"><i class="dot"></i>Tidak ada sinyal</button>
         </div>
 
-        <div class="map-layout reveal">
+        <div class="map-layout">
           <div class="map-frame" id="mapFrame" style="--c:var(--hijau)">
             <div class="loader" id="loader"><span></span><span></span><span></span></div>
             <iframe id="framePeta" title="Peta kekuatan sinyal" src="peta/sangat-kuat/index.html" loading="lazy"></iframe>
           </div>
 
-          <aside class="map-info glass">
-            <h3 id="infoJudul">Sinyal Sangat Kuat</h3>
-            <p id="infoDesk">Desa/kelurahan dengan kualitas sinyal terbaik.</p>
-            <div class="info-stat"><b id="infoJumlah">2.394</b><span id="infoPersen">27,96% dari seluruh desa/kelurahan</span></div>
-            <div class="legend">
-              <p class="legend-title">Legenda warna</p>
+          <aside class="map-info">
+            <h3 id="infoJudul">Sinyal sangat kuat</h3>
+            <p id="infoDesk"></p>
+            <div class="info-stat"><b id="infoJumlah">2.394</b><span id="infoPersen"></span></div>
+            <div>
+              <p class="small-title">Legenda warna</p>
               <div class="ramp" id="infoRamp"></div>
               <div class="ramp-label"><span>Sedikit desa</span><span>Banyak desa</span></div>
             </div>
             <div class="map-actions">
-              <button class="btn small primary" id="btnFull">&#x26F6; Layar Penuh</button>
-              <a class="btn small ghost" id="btnTab" href="peta/sangat-kuat/index.html" target="_blank" rel="noopener">Buka di Tab Baru</a>
+              <button class="btn small primary" id="btnFull" type="button">Layar penuh</button>
+              <a class="btn small ghost" id="btnTab" href="peta/sangat-kuat/index.html" target="_blank" rel="noopener">Buka di tab baru</a>
             </div>
-            <p class="hint">Tips: gunakan tombol panah kiri/kanan untuk berpindah tab.</p>
+            <p class="hint">Tombol panah kiri dan kanan berpindah antar tab.</p>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- ================= 4. ANALISIS ================= -->
+    <!-- ================= ANALISIS ================= -->
     <section id="analisis" class="section">
       <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">03</p>
+        <header class="section-head">
           <h2>Analisis</h2>
-          <p class="lead">Temuan utama dari data BPS Jawa Tengah 2025 tentang kekuatan sinyal telepon seluler di 8.563 desa/kelurahan.</p>
+          <p class="lead">Temuan dari data BPS Jawa Tengah 2025 tentang kekuatan sinyal telepon seluler di 8.563 desa/kelurahan.</p>
         </header>
 
-        <div class="grid three">
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--hijau)">Dominan Kuat</div>
-            <h3>97,3% desa sudah terjangkau sinyal baik</h3>
-            <p>Sebanyak 8.331 dari 8.563 desa/kelurahan berada pada kategori Kuat atau Sangat Kuat. Jangkauan sinyal di Jawa Tengah secara umum sudah merata.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--biru)">Kota vs Kabupaten</div>
-            <h3>Kota unggul di kategori Sangat Kuat</h3>
-            <p>Di enam kota, sekitar 65,8% desa/kelurahan memiliki sinyal Sangat Kuat, sedangkan di 29 kabupaten hanya sekitar 26,5%. Kota Magelang mencapai 100%.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--oranye)">Perlu Perhatian</div>
-            <h3>Kabupaten Magelang paling banyak sinyal lemah</h3>
-            <p>Terdapat 42 desa (sekitar 11,3%) bersinyal lemah. Disusul Purworejo (27 desa), Cilacap (25 desa), dan Temanggung (17 desa).</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--merah)">Titik Blank Spot</div>
-            <h3>Hanya satu desa tanpa sinyal</h3>
-            <p>Satu-satunya desa tanpa sinyal berada di Kabupaten Brebes. Angka ini kecil, namun tetap menjadi prioritas pemerataan infrastruktur.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--hijau)">Wilayah Terbaik</div>
-            <h3>12 kab/kota bebas sinyal lemah</h3>
-            <p>Purbalingga, Klaten, Sukoharjo, Karanganyar, Kudus, Demak, dan keenam kota tidak memiliki desa/kelurahan bersinyal lemah maupun tanpa sinyal.</p>
-          </article>
-          <article class="card glass reveal">
-            <div class="chip" style="--c:var(--biru)">Kesenjangan Kualitas</div>
-            <h3>Kuat dominan, Sangat Kuat belum merata</h3>
-            <p>Di banyak kabupaten seperti Kebumen dan Purworejo, mayoritas desa berada di kategori Kuat, bukan Sangat Kuat. Masih ada ruang untuk peningkatan kualitas.</p>
-          </article>
-        </div>
+        <ul class="findings">
+          <li style="--c:var(--hijau)">
+            <b>97,3%</b>
+            <div><h3>Hampir semua desa bersinyal baik</h3><p>Sebanyak 8.331 dari 8.563 desa/kelurahan berada pada kategori kuat atau sangat kuat. Jangkauan sinyal di Jawa Tengah secara umum sudah merata.</p></div>
+          </li>
+          <li style="--c:var(--biru)">
+            <b>69,3%</b>
+            <div><h3>Kategori kuat paling umum</h3><p>5.937 desa/kelurahan bersinyal kuat. Di banyak kabupaten, seperti Kebumen dan Purworejo, mayoritas desa masih kuat dan belum sangat kuat.</p></div>
+          </li>
+          <li style="--c:var(--hijau)">
+            <b>65,8% <small>vs 26,5%</small></b>
+            <div><h3>Kota unggul di sinyal sangat kuat</h3><p>Di enam kota, 65,8% desa/kelurahan bersinyal sangat kuat. Di 29 kabupaten angkanya 26,5%. Seluruh kelurahan di Kota Magelang bersinyal sangat kuat.</p></div>
+          </li>
+          <li style="--c:var(--oranye)">
+            <b>42</b>
+            <div><h3>Kabupaten Magelang paling banyak sinyal lemah</h3><p>42 desa (11,3% dari 372) bersinyal lemah. Disusul Purworejo 27 desa, Cilacap 25 desa, dan Temanggung 17 desa.</p></div>
+          </li>
+          <li style="--c:var(--merah)">
+            <b>1</b>
+            <div><h3>Satu desa tanpa sinyal, di Brebes</h3><p>Hanya satu desa/kelurahan di Jawa Tengah yang belum terjangkau sinyal. Angkanya kecil, tetapi tetap menjadi prioritas pemerataan.</p></div>
+          </li>
+          <li style="--c:var(--hijau)">
+            <b>12</b>
+            <div><h3>12 kabupaten/kota tanpa sinyal lemah</h3><p>Purbalingga, Klaten, Sukoharjo, Karanganyar, Kudus, Demak, dan keenam kota tidak punya desa/kelurahan bersinyal lemah maupun tanpa sinyal.</p></div>
+          </li>
+        </ul>
 
         <div class="charts">
-          <div class="chart-card glass reveal">
+          <div class="panel">
             <div class="chart-head">
-              <h3>Perbandingan Kategori Sinyal per Kabupaten/Kota</h3>
-              <label class="select-wrap">Urutkan:
-                <select id="sortBar">
-                  <option value="kode">Kode wilayah</option>
-                  <option value="sk">Sangat Kuat terbanyak</option>
-                  <option value="persen">Persentase Sangat Kuat</option>
-                  <option value="lemah">Sinyal Lemah terbanyak</option>
-                </select>
-              </label>
+              <h3>Proporsi kategori sinyal</h3>
+              <label class="select-wrap">Wilayah <select id="selectWilayah"></select></label>
             </div>
-            <div class="chart-box tall"><canvas id="barChart" aria-label="Grafik batang bertumpuk kategori sinyal per kabupaten/kota" role="img"></canvas></div>
-            <p class="note">Satu desa tanpa sinyal di Brebes terlalu kecil untuk terlihat pada grafik, namun muncul pada tooltip.</p>
-          </div>
-
-          <div class="chart-card glass reveal">
-            <div class="chart-head">
-              <h3>Proporsi Kategori Sinyal</h3>
-              <label class="select-wrap">Wilayah:
-                <select id="selectWilayah"></select>
-              </label>
-            </div>
-            <div class="chart-box"><canvas id="donutChart" aria-label="Grafik donat proporsi kategori sinyal" role="img"></canvas></div>
+            <div class="chart-box"><canvas id="donutChart" role="img" aria-label="Grafik donat proporsi kategori sinyal"></canvas></div>
             <div class="donut-total" id="donutTotal"></div>
+          </div>
+          <div class="panel">
+            <div class="chart-head"><h3>Desa bersinyal lemah atau tanpa sinyal</h3></div>
+            <div class="chart-box" id="barBox"><canvas id="barChart" role="img" aria-label="Grafik batang desa bersinyal lemah atau tanpa sinyal per kabupaten/kota"></canvas></div>
+            <p class="note">Hanya 23 wilayah yang ditampilkan. Sisanya 12 wilayah tidak punya desa bersinyal lemah atau tanpa sinyal.</p>
           </div>
         </div>
 
-        <article class="card glass wide reveal conclusion">
+        <div class="panel table-panel">
+          <div class="chart-head">
+            <h3>Data lengkap per kabupaten/kota</h3>
+            <label class="select-wrap">Cari <input type="search" id="cari" placeholder="Nama wilayah"></label>
+          </div>
+          <div class="table-wrap">
+            <table id="tabelData">
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="ascending"><button type="button" data-sort="kode">Wilayah</button></th>
+                  <th scope="col" class="n"><button type="button" data-sort="sk">Sangat kuat</button></th>
+                  <th scope="col" class="n"><button type="button" data-sort="k">Kuat</button></th>
+                  <th scope="col" class="n"><button type="button" data-sort="l">Lemah</button></th>
+                  <th scope="col" class="n"><button type="button" data-sort="t">Tidak ada</button></th>
+                  <th scope="col" class="n"><button type="button" data-sort="total">Jumlah</button></th>
+                  <th scope="col">Komposisi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+              <tfoot id="tfoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="conclusion">
           <h3>Kesimpulan</h3>
-          <p>Kualitas sinyal seluler di Jawa Tengah tergolong baik, dengan hampir seluruh desa/kelurahan berada pada kategori Kuat dan Sangat Kuat. Tantangan yang tersisa ada pada kesenjangan antara wilayah kota dan kabupaten, serta beberapa kabupaten dengan konsentrasi sinyal lemah, terutama Magelang, Purworejo, Cilacap, dan Temanggung, ditambah satu desa tanpa sinyal di Brebes.</p>
-        </article>
+          <p>Kualitas sinyal seluler di Jawa Tengah tergolong baik: hampir semua desa/kelurahan berada pada kategori kuat dan sangat kuat. Tantangan yang tersisa adalah kesenjangan antara kota dan kabupaten, beberapa kabupaten dengan konsentrasi sinyal lemah (Magelang, Purworejo, Cilacap, Temanggung), dan satu desa tanpa sinyal di Brebes.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ================= 5. DATA & METODOLOGI ================= -->
+    <!-- ================= DATA & METODOLOGI ================= -->
     <section id="data-metodologi" class="section alt">
       <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">04</p>
+        <header class="section-head">
           <h2>Data &amp; Metodologi</h2>
-          <p class="lead">Dari data tabel BPS hingga menjadi peta web interaktif. Klik setiap tahap untuk melihat detailnya.</p>
+          <p class="lead">Dari tabel BPS menjadi peta web interaktif, dalam enam tahap. Klik satu tahap untuk melihat detailnya.</p>
         </header>
 
-        <div class="timeline">
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">1</span>Pengumpulan Data BPS Jateng 2025<i class="chev"></i></button>
-            <div class="step-body"><p>Data non spasial diambil dari BPS Provinsi Jawa Tengah berupa tabel banyaknya desa/kelurahan menurut kabupaten/kota dan kekuatan sinyal telepon seluler tahun 2025, dalam format CSV. Kolom terdiri dari Sangat Kuat, Kuat, Lemah, Tidak Ada Sinyal, dan Jumlah.</p></div>
-          </div>
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">2</span>Pengambilan Batas Wilayah (LapakGIS)<i class="chev"></i></button>
-            <div class="step-body"><p>Data spasial berupa batas administrasi kabupaten/kota Jawa Tengah diperoleh dari LapakGIS dalam format shapefile (poligon). Atribut kunci yang dipakai untuk penggabungan adalah kolom WADMKK.</p></div>
-          </div>
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">3</span>Join Data di QGIS 2.18<i class="chev"></i></button>
-            <div class="step-body"><p>Tabel CSV BPS digabungkan dengan layer batas wilayah melalui fitur Join pada Properties layer, dengan kunci kolom WADMKK. Nama kabupaten/kota pada CSV disesuaikan agar cocok dengan nilai WADMKK. Data kosong ("-") diperlakukan sebagai nol.</p></div>
-          </div>
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">4</span>Klasifikasi &amp; Color Ramp<i class="chev"></i></button>
-            <div class="step-body"><p>Dibuat satu layer peta untuk tiap kategori sinyal dengan simbologi Graduated. Warna mengikuti color ramp: Greens (Sangat Kuat), Blues (Kuat), Oranges (Lemah), dan Reds (Tidak Ada Sinyal), sehingga makin pekat berarti makin banyak desa pada kategori itu.</p></div>
-          </div>
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">5</span>Layout &amp; Visualisasi Peta<i class="chev"></i></button>
-            <div class="step-body"><p>Setiap peta disusun lengkap dengan legenda dan label. Layout dicek agar tampilan peta rapi dan mudah dibaca sebelum diekspor.</p></div>
-          </div>
-          <div class="step reveal">
-            <button class="step-head" aria-expanded="false"><span class="num">6</span>Ekspor Web Map (qgis2web / Leaflet)<i class="chev"></i></button>
-            <div class="step-body"><p>Keempat peta diekspor satu per satu menggunakan plugin qgis2web dengan exporter Leaflet, lalu disimpan dalam folder terpisah (sangat-kuat, kuat, lemah, tidak-ada) dan ditanam pada halaman ini melalui iframe.</p></div>
-          </div>
-        </div>
+        <ol class="timeline">
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">1</span>Pengumpulan data BPS Jateng 2025<i class="chev"></i></button>
+            <div class="step-body"><p>Data non spasial diambil dari BPS Provinsi Jawa Tengah: tabel banyaknya desa/kelurahan menurut kabupaten/kota dan kekuatan sinyal telepon seluler tahun 2025, format CSV. Kolomnya Sangat Kuat, Kuat, Lemah, Tidak Ada Sinyal, dan Jumlah.</p></div>
+          </li>
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">2</span>Pengambilan batas wilayah dari LapakGIS<i class="chev"></i></button>
+            <div class="step-body"><p>Data spasial berupa batas administrasi kabupaten/kota Jawa Tengah dari LapakGIS, format shapefile (poligon). Kolom WADMKK dipakai sebagai kunci penggabungan.</p></div>
+          </li>
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">3</span>Join data di QGIS 2.18<i class="chev"></i></button>
+            <div class="step-body"><p>Tabel CSV BPS digabungkan dengan layer batas wilayah lewat fitur Join pada Properties layer, dengan kunci kolom WADMKK. Nama kabupaten/kota pada CSV disesuaikan agar cocok dengan nilai WADMKK. Tanda "-" pada data dibaca sebagai nol.</p></div>
+          </li>
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">4</span>Klasifikasi dan color ramp<i class="chev"></i></button>
+            <div class="step-body"><p>Setiap kategori sinyal dibuat sebagai satu layer dengan simbologi Graduated. Warnanya: Greens untuk sangat kuat, Blues untuk kuat, Oranges untuk lemah, dan Reds untuk tidak ada sinyal. Makin pekat berarti makin banyak desa.</p></div>
+          </li>
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">5</span>Layout dan visualisasi peta<i class="chev"></i></button>
+            <div class="step-body"><p>Tiap peta dilengkapi legenda dan label, lalu layoutnya diperiksa agar mudah dibaca sebelum diekspor.</p></div>
+          </li>
+          <li class="step">
+            <button class="step-head" aria-expanded="false" type="button"><span class="num">6</span>Ekspor web map dengan qgis2web (Leaflet)<i class="chev"></i></button>
+            <div class="step-body"><p>Keempat peta diekspor satu per satu dengan plugin qgis2web (exporter Leaflet), disimpan di folder terpisah (sangat-kuat, kuat, lemah, tidak-ada), lalu ditanam di halaman ini lewat iframe.</p></div>
+          </li>
+        </ol>
 
-        <div class="grid two">
-          <article class="card glass wide reveal">
-            <h3>Sumber Data</h3>
+        <div class="two-col boxed">
+          <div class="panel">
+            <h3>Sumber data</h3>
             <div class="table-wrap">
-              <table>
-                <thead><tr><th>Jenis Data</th><th>Sumber</th><th>Tahun</th><th>Format</th></tr></thead>
+              <table class="plain">
+                <thead><tr><th scope="col">Jenis data</th><th scope="col">Sumber</th><th scope="col">Tahun</th><th scope="col">Format</th></tr></thead>
                 <tbody>
                   <tr><td>Non spasial: jumlah desa/kelurahan per kategori sinyal</td><td>BPS Provinsi Jawa Tengah</td><td>2025</td><td>CSV</td></tr>
                   <tr><td>Spasial: batas kabupaten/kota Jawa Tengah</td><td>LapakGIS</td><td>-</td><td>Shapefile</td></tr>
                 </tbody>
               </table>
             </div>
-          </article>
-          <article class="card glass wide reveal">
-            <h3>Keterbatasan Data</h3>
+          </div>
+          <div class="panel">
+            <h3>Keterbatasan data</h3>
             <ul>
-              <li>Data bersifat agregat per kabupaten/kota, sehingga tidak menunjukkan lokasi tiap desa secara tepat.</li>
-              <li>Kategori sinyal berasal dari klasifikasi BPS dan tidak membedakan operator maupun jenis jaringan (3G/4G/5G).</li>
-              <li>Data tahun 2025 menggambarkan kondisi pada satu waktu dan belum memperlihatkan perubahan antartahun.</li>
+              <li>Data bersifat agregat per kabupaten/kota, jadi tidak menunjukkan lokasi tiap desa secara tepat.</li>
+              <li>Kategori sinyal mengikuti klasifikasi BPS dan tidak membedakan operator maupun jenis jaringan (3G/4G/5G).</li>
+              <li>Data 2025 menggambarkan satu waktu dan belum memperlihatkan perubahan antartahun.</li>
             </ul>
-          </article>
+          </div>
         </div>
 
-        <article class="card glass wide reveal">
+        <div class="panel refs-panel">
           <h3>Referensi</h3>
           <ol class="refs">
             <li>Badan Pusat Statistik Provinsi Jawa Tengah. (2025). <i>Banyaknya Desa/Kelurahan Menurut Kabupaten/Kota dan Kekuatan Sinyal Telepon Seluler 2025.</i></li>
@@ -298,67 +305,61 @@
             <li>QGIS Development Team. <i>QGIS Geographic Information System.</i></li>
             <li>qgis2web. <i>Plugin QGIS untuk ekspor peta web (Leaflet/OpenLayers).</i></li>
           </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TIM ================= -->
+    <section id="tim" class="section">
+      <div class="container split">
+        <header class="section-head">
+          <h2>Tim</h2>
+          <p class="lead">Proyek ini dikerjakan secara mandiri.</p>
+        </header>
+        <article class="member">
+          <div class="avatar" aria-hidden="true">EA</div>
+          <div>
+            <h3>Exel Andra Fadhika Sularno</h3>
+            <p class="npm">NPM 24670045</p>
+            <p>Pengolahan data, pemetaan di QGIS, dan pengembangan web.</p>
+          </div>
         </article>
       </div>
     </section>
 
-    <!-- ================= 6. TIM ================= -->
-    <section id="tim" class="section">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">05</p>
-          <h2>Tim</h2>
-          <p class="lead">Proyek ini dikerjakan secara mandiri.</p>
-        </header>
-
-        <div class="team">
-          <article class="member glass reveal">
-            <div class="avatar" aria-hidden="true">EA</div>
-            <h3>Exel Andra Fadhika Sularno</h3>
-            <p class="npm">NPM 24670045</p>
-            <p class="role">Pengolahan Data, Pemetaan QGIS &amp; Pengembangan Web</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 7. KONTAK ================= -->
+    <!-- ================= KONTAK ================= -->
     <section id="kontak" class="section alt">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">06</p>
+      <div class="container split">
+        <header class="section-head">
           <h2>Kontak</h2>
-          <p class="lead">Punya saran atau pertanyaan tentang peta ini? Kirim pesan.</p>
+          <p class="lead">Punya saran atau pertanyaan tentang peta ini? Hubungi lewat kontak berikut.</p>
         </header>
-
-        <div class="grid two contact">
-          <div class="contact-list reveal">
-            <div class="contact-item glass">
-              <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-              <div><b>Email</b><span><!-- TODO: ganti email --> exelot45@gmail.com</span></div>
-            </div>
-            <div class="contact-item glass">
-              <svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>
-              <div><b>Instagram</b><span><!-- TODO: ganti username --> @exelandrafadhika</span></div>
-            </div>
-            <div class="contact-item glass">
-              <svg viewBox="0 0 24 24"><path d="M12 2 1 7l11 5 9-4.1V17h2V7L12 2zM5 13.2v3.6c0 1.7 3.1 3.2 7 3.2s7-1.5 7-3.2v-3.6l-7 3.2-7-3.2z"/></svg>
-              <div><b>Kampus</b><span><!-- TODO: ganti nama kampus --> Universitas PGRI Semarang</span></div>
-            </div>
-          </div>
-        </div>
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            <div><b>Email</b><span><!-- TODO: email -->exelot45@gmail.com</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm5.5-3.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>
+            <div><b>Instagram</b><span><!-- TODO: username -->@exelandrafadhika</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 7l11 5 9-4.1V17h2V7L12 2zM5 13.2v3.6c0 1.7 3.1 3.2 7 3.2s7-1.5 7-3.2v-3.6l-7 3.2-7-3.2z"/></svg>
+            <div><b>Kampus</b><span><!-- TODO: nama kampus -->Universitas PGRI Semarang</span></div>
+          </li>
+        </ul>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container foot-inner">
-      <p>&copy; 2025 Exel Andra Fadhika Sularno. Proyek SIG pemetaan sinyal seluler Jawa Tengah.</p>
-      <p>Sumber data: BPS Provinsi Jawa Tengah &middot; Batas wilayah: LapakGIS</p>
+      <p>&copy; 2026 Exel Andra Fadhika Sularno. Proyek SIG pemetaan sinyal seluler Jawa Tengah.</p>
+      <p>Sumber data: BPS Provinsi Jawa Tengah. Batas wilayah: LapakGIS.</p>
     </div>
   </footer>
 
-  <button class="to-top" id="toTop" aria-label="Kembali ke atas">&#8593;</button>
+  <button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">&#8593;</button>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="script.js"></script>
