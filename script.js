@@ -49,7 +49,7 @@ const TOTAL = DATA.reduce((a, d) => ({ sk: a.sk + d.sk, k: a.k + d.k, l: a.l + d
 
 const KEYS = ["sk", "k", "l", "t"];
 const LABEL = ["Sangat kuat", "Kuat", "Lemah", "Tidak ada sinyal"];
-const WARNA = { sk: "#22c55e", k: "#3b82f6", l: "#f59e0b", t: "#ef4444" };
+const WARNA = { sk: "#16a34a", k: "#2563eb", l: "#d97706", t: "#dc2626" };
 const COL = KEYS.map((k) => WARNA[k]);
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s) => document.querySelector(s);
@@ -137,8 +137,8 @@ links.forEach((a) => { const s = document.querySelector(a.getAttribute("href"));
     for (let i = 0; i < lim; i++) {
       const v = cells[i], c = v >> 6, r = v & 63;
       let a = 0.92;
-      if (reg != null) a = r === reg ? 1 : 0.12;
-      else if (cat != null) a = c === cat ? 1 : 0.14;
+      if (reg != null) a = r === reg ? 1 : 0.16;
+      else if (cat != null) a = c === cat ? 1 : 0.18;
       ctx.globalAlpha = a;
       ctx.fillStyle = COL[c];
       ctx.fillRect((i % cols) * step, Math.floor(i / cols) * step, size, size);
@@ -307,16 +307,16 @@ pilihPeta("sangat-kuat");
 
 // ---------- GRAFIK (Chart.js) ----------
 if (window.Chart) {
-  Chart.defaults.color = "#9aabcb";
+  Chart.defaults.color = "#52627f";
   Chart.defaults.font.family = "Hanken Grotesk, sans-serif";
-  Chart.defaults.borderColor = "rgba(255,255,255,.08)";
+  Chart.defaults.borderColor = "rgba(15,27,51,.10)";
 
   // Donat + filter wilayah
   const selW = $("#selectWilayah");
   selW.innerHTML = '<option value="all">Seluruh Jawa Tengah</option>' + DATA.map((d) => `<option value="${d.kode}">${d.nama}</option>`).join("");
   const donut = new Chart($("#donutChart"), {
     type: "doughnut",
-    data: { labels: LABEL, datasets: [{ data: [], backgroundColor: COL, borderColor: "#0e1730", borderWidth: 3, hoverOffset: 10 }] },
+    data: { labels: LABEL, datasets: [{ data: [], backgroundColor: COL, borderColor: "#f7f9fd", borderWidth: 3, hoverOffset: 10 }] },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: "62%",
       animation: { animateRotate: true, duration: 900 },
